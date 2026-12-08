@@ -39,3 +39,18 @@ public_users.get('/review/:isbn',function (req, res) {
 });
 
 module.exports.general = public_users;
+
+// Get book details based on ISBN using async/await + Axios
+public_users.get('/isbn/:isbn', async function (req, res) {
+  const isbn = req.params.isbn;
+  try {
+    const response = await axios.get(`http://localhost:5000/books-data`);
+    const booksList = response.data.books || response.data;
+    if (booksList[isbn]) {
+      return res.status(200).json(booksList[isbn]);
+    }
+    return res.status(404).json({ message: "Book not found for the given ISBN" });
+  } catch (error) {
+    return res.status(500).json({ message: "Error retrieving book by ISBN" });
+  }
+});
